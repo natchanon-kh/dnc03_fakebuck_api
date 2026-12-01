@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { DomainError } from '../errors/domain.error.js';
 
 export interface ErrorBody {
   code: string;
@@ -28,6 +29,10 @@ const STATUS_CODE_MAP: Record<number, string> = {
   [HttpStatus.TOO_MANY_REQUESTS]: 'TOO_MANY_REQUESTS',
 };
 
+const DOMAIN_ERROR_STATUS_MAP: Record<string, HttpStatus> = {
+  EMAIL_ALREADY_EXISTS: HttpStatus.CONFLICT,
+};
+
 function isInvalidJsonError(exception: unknown): boolean {
   if (!(exception instanceof SyntaxError)) return false;
   const record = exception as SyntaxError & { status?: number; type?: string };
@@ -41,6 +46,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+
+    if (exception instanceof DomainError) {
+      const status =
+        DOMAIN_ERROR_STATUS_MAP[exception.code] ?? HttpStatus.BAD_REQUEST;
+      response.status(status).json({
+        error: {
+          code: exception.code,
+          message: exception.message,
+        },
+      } satisfies ErrorResponse);
+      return;
+    }
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();

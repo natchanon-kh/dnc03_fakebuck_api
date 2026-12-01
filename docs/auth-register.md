@@ -10,6 +10,8 @@
 - **Path:** `/auth/register`
 - **Full URL (Local):** `http://localhost:8000/auth/register`
 - **Auth Required:** No
+- **Status:** `Implemented`
+- **Architecture Flow:** `AuthController` → `AuthService` → `UserService` (`HashService`) → `UserRepository` (`PrismaService`)
 
 ---
 
