@@ -25,4 +25,12 @@ export class AppConfigService {
   get databaseUrl(): string {
     return this.configService.get('DATABASE_URL', { infer: true });
   }
+
+  get jwtSecret(): string {
+    return this.configService.get('JWT_SECRET', { infer: true });
+  }
+
+  get jwtExpiresIn(): string {
+    return this.configService.get('JWT_EXPIRES_IN', { infer: true });
+  }
 }
