@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppConfigModule } from './config/app-config.module.js';
+import { PrismaModule } from './persistence/prisma.module.js';
 
 @Module({
-  imports: [AppConfigModule],
+  imports: [AppConfigModule, PrismaModule],
   controllers: [AppController],
   providers: [],
 })
