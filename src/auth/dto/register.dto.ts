@@ -1,13 +1,10 @@
 import { z } from 'zod';
+import { emailSchema } from './auth.fields.js';
 
 const PASSWORD_REGEX = /^[!-~]+$/;
 
 export const registerSchema = z.object({
-  email: z
-    .string('Email is required')
-    .trim()
-    .toLowerCase()
-    .pipe(z.email('Invalid email address')),
+  email: emailSchema,
   password: z
     .string('Password is required')
     .trim()

@@ -8,3 +8,7 @@ export interface PublicUser {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface UserWithPassword extends PublicUser {
+  passwordHash: string;
+}

@@ -2,12 +2,23 @@ import { Injectable } from '@nestjs/common';
 import { isUniqueConstraintError } from '../persistence/errors/prisma-error.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyExistsError } from './errors/email-already-exists.error.js';
-import type { PublicUser } from './user.types.js';
+import type { PublicUser, UserWithPassword } from './user.types.js';
 
 export interface CreateUserRecord {
   email: string;
   passwordHash: string;
 }
+
+const PUBLIC_USER_SELECT = {
+  id: true,
+  email: true,
+  displayName: true,
+  bio: true,
+  profileImageUrl: true,
+  coverImageUrl: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 @Injectable()
 export class UserRepository {
@@ -20,16 +31,7 @@ export class UserRepository {
           email: data.email,
           passwordHash: data.passwordHash,
         },
-        select: {
-          id: true,
-          email: true,
-          displayName: true,
-          bio: true,
-          profileImageUrl: true,
-          coverImageUrl: true,
-          createdAt: true,
-          updatedAt: true,
-        },
+        select: PUBLIC_USER_SELECT,
       });
     } catch (error) {
       if (isUniqueConstraintError(error)) {
@@ -37,5 +39,15 @@ export class UserRepository {
       }
       throw error;
     }
+  }
+
+  async findByEmail(email: string): Promise<UserWithPassword | null> {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: {
+        ...PUBLIC_USER_SELECT,
+        passwordHash: true,
+      },
+    });
   }
 }

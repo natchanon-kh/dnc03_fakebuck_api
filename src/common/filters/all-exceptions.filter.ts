@@ -31,6 +31,7 @@ const STATUS_CODE_MAP: Record<number, string> = {
 
 const DOMAIN_ERROR_STATUS_MAP: Record<string, HttpStatus> = {
   EMAIL_ALREADY_EXISTS: HttpStatus.CONFLICT,
+  INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
 };
 
 function isInvalidJsonError(exception: unknown): boolean {
